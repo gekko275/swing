@@ -371,6 +371,10 @@ version = "0.1.0"
 [[package]]
 name = "swing-segmentation"
 version = "0.1.0"
+dependencies = [
+ "rust_decimal",
+ "swing-bars",
+]
 
 [[package]]
 name = "swing-sim"
