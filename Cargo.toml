@@ -1,0 +1,42 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/swing-types",
+    "crates/swing-data",
+    "crates/swing-bars",
+    "crates/swing-segmentation",
+    "crates/swing-structure",
+    "crates/swing-hypothesis",
+    "crates/swing-sim",
+    "crates/swing-metrics",
+    "crates/swing-storage",
+    "crates/swing-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Kyale Japheth"]
+rust-version = "1.85"
+
+[workspace.dependencies]
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive"] }
+csv = "1"
+rust_decimal = { version = "1", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+toml = "0.9"
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
