@@ -387,6 +387,11 @@ version = "0.1.0"
 [[package]]
 name = "swing-structure"
 version = "0.1.0"
+dependencies = [
+ "rust_decimal",
+ "swing-bars",
+ "swing-segmentation",
+]
 
 [[package]]
 name = "swing-types"
