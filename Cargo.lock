@@ -411,9 +411,7 @@ name = "swing-cli"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "csv",
- "rust_decimal",
- "swing-bars",
+ "swing-runner",
 ]
 
 [[package]]
@@ -442,10 +440,13 @@ name = "swing-runner"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "csv",
  "rust_decimal",
  "serde",
+ "swing-bars",
  "swing-hypothesis",
  "swing-metrics",
+ "swing-segmentation",
  "swing-sim",
  "swing-storage",
  "swing-structure",

@@ -10,6 +10,4 @@ workspace = true
 
 [dependencies]
 anyhow.workspace = true
-csv.workspace = true
-rust_decimal.workspace = true
-swing-bars = { path = "../swing-bars" }
+swing-runner = { path = "../swing-runner" }

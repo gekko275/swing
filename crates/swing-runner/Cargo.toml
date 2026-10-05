@@ -10,10 +10,13 @@ workspace = true
 
 [dependencies]
 anyhow.workspace = true
+csv.workspace = true
 rust_decimal.workspace = true
 serde.workspace = true
+swing-bars = { path = "../swing-bars" }
 swing-hypothesis = { path = "../swing-hypothesis" }
 swing-metrics = { path = "../swing-metrics" }
+swing-segmentation = { path = "../swing-segmentation" }
 swing-sim = { path = "../swing-sim" }
 swing-storage = { path = "../swing-storage" }
 swing-structure = { path = "../swing-structure" }
