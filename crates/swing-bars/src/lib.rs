@@ -175,3 +175,47 @@ impl Default for MultiTimeframeBars {
         Self::new()
     }
 }
+#[cfg(test)]
+mod hierarchy_tests {
+    use super::*;
+
+    #[test]
+    fn closes_each_timeframe_at_its_own_boundary() {
+        let mut bars = MultiTimeframeBars::new();
+        let price = Decimal::new(11001, 4);
+
+        let first = bars.update(0, price);
+        assert!(first.is_empty());
+
+        let at_one_second =
+            bars.update(1_000_000_000, price);
+
+        assert_eq!(at_one_second.len(), 1);
+        assert_eq!(at_one_second[0].0, "1s");
+
+        let at_one_minute =
+            bars.update(60_000_000_000, price);
+
+        let names: Vec<_> = at_one_minute
+            .iter()
+            .map(|(name, _)| *name)
+            .collect();
+
+        assert!(names.contains(&"1s"));
+        assert!(names.contains(&"1m"));
+        assert!(!names.contains(&"5m"));
+
+        let at_five_minutes =
+            bars.update(300_000_000_000, price);
+
+        let names: Vec<_> = at_five_minutes
+            .iter()
+            .map(|(name, _)| *name)
+            .collect();
+
+        assert!(names.contains(&"1s"));
+        assert!(names.contains(&"1m"));
+        assert!(names.contains(&"5m"));
+        assert!(!names.contains(&"15m"));
+    }
+}
