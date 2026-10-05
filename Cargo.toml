@@ -11,6 +11,7 @@ members = [
     "crates/swing-metrics",
     "crates/swing-storage",
     "crates/swing-cli",
+    "crates/swing-runner",
 ]
 
 [workspace.package]

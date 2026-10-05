@@ -1,0 +1,19 @@
+[package]
+name = "swing-runner"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+rust_decimal.workspace = true
+serde.workspace = true
+swing-hypothesis = { path = "../swing-hypothesis" }
+swing-metrics = { path = "../swing-metrics" }
+swing-sim = { path = "../swing-sim" }
+swing-storage = { path = "../swing-storage" }
+swing-structure = { path = "../swing-structure" }
