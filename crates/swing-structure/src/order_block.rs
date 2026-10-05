@@ -64,11 +64,28 @@ mod tests {
     use crate::{BreakKind, BreakRule};
 
     fn bar(open: i64, low: i64, high: i64, close: i64) -> Bar {
-        Bar { open_time_ns: open, close_time_ns: open + 1, open: Decimal::new(close, 0), high: Decimal::new(high, 0), low: Decimal::new(low, 0), close: Decimal::new(close, 0), quotes: 1 }
+        Bar {
+            open_time_ns: open,
+            close_time_ns: open + 1,
+            open: Decimal::new(close, 0),
+            high: Decimal::new(high, 0),
+            low: Decimal::new(low, 0),
+            close: Decimal::new(close, 0),
+            quotes: 1,
+        }
     }
 
     fn event(direction: Direction) -> StructureBreak {
-        StructureBreak { kind: BreakKind::Bos, direction, event_time_ns: 10, reference_origin_time_ns: 1, reference_confirmed_time_ns: 3, reference_price: Decimal::new(10, 0), break_price: Decimal::new(11, 0), rule: BreakRule::CloseBeyond }
+        StructureBreak {
+            kind: BreakKind::Bos,
+            direction,
+            event_time_ns: 10,
+            reference_origin_time_ns: 1,
+            reference_confirmed_time_ns: 3,
+            reference_price: Decimal::new(10, 0),
+            break_price: Decimal::new(11, 0),
+            rule: BreakRule::CloseBeyond,
+        }
     }
 
     #[test]
@@ -80,7 +97,8 @@ mod tests {
 
     #[test]
     fn touch_and_invalidation_are_recorded() {
-        let mut block = OrderBlock::from_origin_candle(1, &event(Direction::Bullish), &bar(5, 7, 9, 8));
+        let mut block =
+            OrderBlock::from_origin_candle(1, &event(Direction::Bullish), &bar(5, 7, 9, 8));
         block.observe(&bar(10, 8, 10, 9));
         assert_eq!(block.touch_count, 1);
         assert_eq!(block.mitigated_at_ns, Some(11));

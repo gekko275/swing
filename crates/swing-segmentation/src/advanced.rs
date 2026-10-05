@@ -105,7 +105,12 @@ pub struct DirectionalChangeDetector {
 impl DirectionalChangeDetector {
     pub fn new(threshold: Decimal) -> Self {
         assert!(threshold > Decimal::ZERO);
-        Self { threshold, reference: None, reference_origin_ns: 0, rising: None }
+        Self {
+            threshold,
+            reference: None,
+            reference_origin_ns: 0,
+            rising: None,
+        }
     }
 
     pub fn update(&mut self, bar: &Bar) -> Vec<Pivot> {
@@ -134,7 +139,12 @@ impl DirectionalChangeDetector {
                 Vec::new()
             }
             Some(true) if reference - bar.close >= self.threshold => {
-                let pivot = Pivot { kind: PivotKind::High, origin_time_ns: self.reference_origin_ns, confirmed_time_ns: bar.close_time_ns, price: reference };
+                let pivot = Pivot {
+                    kind: PivotKind::High,
+                    origin_time_ns: self.reference_origin_ns,
+                    confirmed_time_ns: bar.close_time_ns,
+                    price: reference,
+                };
                 self.rising = Some(false);
                 self.reference = Some(bar.close);
                 self.reference_origin_ns = bar.close_time_ns;
@@ -146,7 +156,12 @@ impl DirectionalChangeDetector {
                 Vec::new()
             }
             Some(false) if bar.close - reference >= self.threshold => {
-                let pivot = Pivot { kind: PivotKind::Low, origin_time_ns: self.reference_origin_ns, confirmed_time_ns: bar.close_time_ns, price: reference };
+                let pivot = Pivot {
+                    kind: PivotKind::Low,
+                    origin_time_ns: self.reference_origin_ns,
+                    confirmed_time_ns: bar.close_time_ns,
+                    price: reference,
+                };
                 self.rising = Some(true);
                 self.reference = Some(bar.close);
                 self.reference_origin_ns = bar.close_time_ns;
@@ -163,7 +178,15 @@ mod tests {
 
     fn bar(second: i64, price: i64) -> Bar {
         let price = Decimal::new(price, 0);
-        Bar { open_time_ns: second, close_time_ns: second + 1, open: price, high: price, low: price, close: price, quotes: 1 }
+        Bar {
+            open_time_ns: second,
+            close_time_ns: second + 1,
+            open: price,
+            high: price,
+            low: price,
+            close: price,
+            quotes: 1,
+        }
     }
 
     #[test]

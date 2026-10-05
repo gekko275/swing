@@ -83,8 +83,7 @@ impl StructureEngine {
         };
 
         if let Some(reference) = self.latest_high.clone() {
-            let unbroken = self.broken_high_origin
-                != Some(reference.origin_time_ns);
+            let unbroken = self.broken_high_origin != Some(reference.origin_time_ns);
             if unbroken && up_price > reference.price {
                 let kind = self.classify(Direction::Bullish);
                 self.direction = Direction::Bullish;
@@ -101,8 +100,7 @@ impl StructureEngine {
         }
 
         if let Some(reference) = self.latest_low.clone() {
-            let unbroken = self.broken_low_origin
-                != Some(reference.origin_time_ns);
+            let unbroken = self.broken_low_origin != Some(reference.origin_time_ns);
             if unbroken && down_price < reference.price {
                 let kind = self.classify(Direction::Bearish);
                 self.direction = Direction::Bearish;
@@ -235,4 +233,3 @@ mod tests {
 }
 pub mod order_block;
 pub use order_block::OrderBlock;
-

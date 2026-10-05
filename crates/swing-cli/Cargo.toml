@@ -9,5 +9,4 @@ workspace = true
 [dependencies]
 anyhow.workspace = true
 rust_decimal.workspace = true
-swing-hypothesis = { path = "../swing-hypothesis" }
 swing-runner = { path = "../swing-runner" }

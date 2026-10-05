@@ -412,7 +412,6 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "rust_decimal",
- "swing-hypothesis",
  "swing-runner",
 ]
 

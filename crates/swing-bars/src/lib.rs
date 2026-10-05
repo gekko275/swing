@@ -48,8 +48,7 @@ impl BarBuilder {
     }
 
     pub fn update(&mut self, timestamp_ns: i64, price: Decimal) -> Option<Bar> {
-        let bucket =
-            timestamp_ns - timestamp_ns.rem_euclid(self.duration_ns);
+        let bucket = timestamp_ns - timestamp_ns.rem_euclid(self.duration_ns);
 
         match self.current.as_mut() {
             Some(bar) if bar.open_time_ns == bucket => {
@@ -59,20 +58,12 @@ impl BarBuilder {
             Some(_) => {
                 let completed = self.current.take();
 
-                self.current = Some(Bar::new(
-                    bucket,
-                    self.duration_ns,
-                    price,
-                ));
+                self.current = Some(Bar::new(bucket, self.duration_ns, price));
 
                 completed
             }
             None => {
-                self.current = Some(Bar::new(
-                    bucket,
-                    self.duration_ns,
-                    price,
-                ));
+                self.current = Some(Bar::new(bucket, self.duration_ns, price));
 
                 None
             }
@@ -92,27 +83,12 @@ mod tests {
     fn aggregates_quotes_into_one_second_bar() {
         let mut builder = BarBuilder::new(1_000_000_000);
 
-        assert_eq!(
-            builder.update(
-                1_100_000_000,
-                Decimal::new(11001, 4),
-            ),
-            None
-        );
+        assert_eq!(builder.update(1_100_000_000, Decimal::new(11001, 4),), None);
 
-        assert_eq!(
-            builder.update(
-                1_500_000_000,
-                Decimal::new(11003, 4),
-            ),
-            None
-        );
+        assert_eq!(builder.update(1_500_000_000, Decimal::new(11003, 4),), None);
 
         let completed = builder
-            .update(
-                2_100_000_000,
-                Decimal::new(11002, 4),
-            )
+            .update(2_100_000_000, Decimal::new(11002, 4))
             .expect("first bar should complete");
 
         assert_eq!(completed.open_time_ns, 1_000_000_000);
@@ -141,11 +117,7 @@ impl MultiTimeframeBars {
         }
     }
 
-    pub fn update(
-        &mut self,
-        timestamp_ns: i64,
-        price: Decimal,
-    ) -> Vec<(&'static str, Bar)> {
+    pub fn update(&mut self, timestamp_ns: i64, price: Decimal) -> Vec<(&'static str, Bar)> {
         let mut completed = Vec::new();
 
         for (name, builder) in &mut self.builders {
@@ -187,31 +159,22 @@ mod hierarchy_tests {
         let first = bars.update(0, price);
         assert!(first.is_empty());
 
-        let at_one_second =
-            bars.update(1_000_000_000, price);
+        let at_one_second = bars.update(1_000_000_000, price);
 
         assert_eq!(at_one_second.len(), 1);
         assert_eq!(at_one_second[0].0, "1s");
 
-        let at_one_minute =
-            bars.update(60_000_000_000, price);
+        let at_one_minute = bars.update(60_000_000_000, price);
 
-        let names: Vec<_> = at_one_minute
-            .iter()
-            .map(|(name, _)| *name)
-            .collect();
+        let names: Vec<_> = at_one_minute.iter().map(|(name, _)| *name).collect();
 
         assert!(names.contains(&"1s"));
         assert!(names.contains(&"1m"));
         assert!(!names.contains(&"5m"));
 
-        let at_five_minutes =
-            bars.update(300_000_000_000, price);
+        let at_five_minutes = bars.update(300_000_000_000, price);
 
-        let names: Vec<_> = at_five_minutes
-            .iter()
-            .map(|(name, _)| *name)
-            .collect();
+        let names: Vec<_> = at_five_minutes.iter().map(|(name, _)| *name).collect();
 
         assert!(names.contains(&"1s"));
         assert!(names.contains(&"1m"));

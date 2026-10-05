@@ -25,3 +25,7 @@
 *.swp
 *.swo
 .DS_Store
+
+/data/source/
+/data/raw/
+/data/results/
