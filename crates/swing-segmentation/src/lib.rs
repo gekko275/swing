@@ -196,4 +196,6 @@ mod tests {
 
         assert_eq!(detector.bars.len(), 4);
     }
-}
+}pub mod advanced;
+pub use advanced::{DirectionalChangeDetector, ZigZagDetector};
+

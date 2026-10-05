@@ -233,3 +233,6 @@ mod tests {
         assert!(events[0].event_time_ns >= events[0].reference_confirmed_time_ns);
     }
 }
+pub mod order_block;
+pub use order_block::OrderBlock;
+
