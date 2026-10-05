@@ -363,6 +363,10 @@ version = "0.1.0"
 [[package]]
 name = "swing-hypothesis"
 version = "0.1.0"
+dependencies = [
+ "rust_decimal",
+ "swing-structure",
+]
 
 [[package]]
 name = "swing-metrics"
@@ -379,6 +383,11 @@ dependencies = [
 [[package]]
 name = "swing-sim"
 version = "0.1.0"
+dependencies = [
+ "rust_decimal",
+ "swing-hypothesis",
+ "swing-structure",
+]
 
 [[package]]
 name = "swing-storage"
