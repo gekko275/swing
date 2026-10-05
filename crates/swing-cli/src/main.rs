@@ -1,3 +1,5 @@
 fn main() {
-    println!("Hello, world!");
+    println!("Swing research engine");
+    println!("Status: repository and Rust workspace operational");
+    println!("Next phase: market-data import and deterministic replay");
 }
