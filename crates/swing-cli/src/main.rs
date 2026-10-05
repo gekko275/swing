@@ -1,7 +1,7 @@
 use anyhow::{Context, Result};
 use rust_decimal::Decimal;
 use std::{env, str::FromStr};
-use swing_bars::BarBuilder;
+use swing_bars::MultiTimeframeBars;
 
 fn main() -> Result<()> {
     let path = env::args()
@@ -11,7 +11,7 @@ fn main() -> Result<()> {
     let mut reader = csv::Reader::from_path(&path)
         .with_context(|| format!("cannot open {path}"))?;
 
-    let mut builder = BarBuilder::new(1_000_000_000);
+    let mut builder = MultiTimeframeBars::new();
     let mut bars = Vec::new();
 
     let mut rows = 0_u64;
@@ -62,13 +62,13 @@ fn main() -> Result<()> {
 
         let midpoint = (bid + ask) / Decimal::TWO;
 
-        if let Some(completed) = builder.update(timestamp, midpoint) {
-            bars.push(completed);
+        for (timeframe, completed) in builder.update(timestamp, midpoint) {
+            bars.push((timeframe, completed));
         }
     }
 
-    if let Some(final_bar) = builder.finish() {
-        bars.push(final_bar);
+    for (timeframe, final_bar) in builder.finish() {
+        bars.push((timeframe, final_bar));
     }
 
     let usable =
@@ -81,7 +81,7 @@ fn main() -> Result<()> {
     println!("Invalid:        {invalid}");
     println!("Crossed:        {crossed}");
     println!("Out-of-order:   {out_of_order}");
-    println!("One-sec bars:   {}", bars.len());
+    println!("Completed bars: {}", bars.len());
     println!(
         "Result:         {}",
         if usable { "USABLE" } else { "REJECTED" }
@@ -90,12 +90,13 @@ fn main() -> Result<()> {
     if usable {
         println!();
         println!(
-            "OPEN_NS             OPEN       HIGH       LOW        CLOSE      QUOTES"
+            "TF   OPEN_NS             OPEN       HIGH       LOW        CLOSE      QUOTES"
         );
 
-        for bar in bars {
+        for (timeframe, bar) in bars {
             println!(
-                "{:<20} {:<10} {:<10} {:<10} {:<10} {}",
+                "{:<4} {:<20} {:<10} {:<10} {:<10} {:<10} {}",
+                timeframe,
                 bar.open_time_ns,
                 bar.open,
                 bar.high,

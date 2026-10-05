@@ -124,3 +124,54 @@ mod tests {
         assert_eq!(completed.quotes, 2);
     }
 }
+pub struct MultiTimeframeBars {
+    builders: Vec<(&'static str, BarBuilder)>,
+}
+
+impl MultiTimeframeBars {
+    pub fn new() -> Self {
+        Self {
+            builders: vec![
+                ("1s", BarBuilder::new(1_000_000_000)),
+                ("1m", BarBuilder::new(60_000_000_000)),
+                ("5m", BarBuilder::new(300_000_000_000)),
+                ("15m", BarBuilder::new(900_000_000_000)),
+                ("30m", BarBuilder::new(1_800_000_000_000)),
+            ],
+        }
+    }
+
+    pub fn update(
+        &mut self,
+        timestamp_ns: i64,
+        price: Decimal,
+    ) -> Vec<(&'static str, Bar)> {
+        let mut completed = Vec::new();
+
+        for (name, builder) in &mut self.builders {
+            if let Some(bar) = builder.update(timestamp_ns, price) {
+                completed.push((*name, bar));
+            }
+        }
+
+        completed
+    }
+
+    pub fn finish(&mut self) -> Vec<(&'static str, Bar)> {
+        let mut completed = Vec::new();
+
+        for (name, builder) in &mut self.builders {
+            if let Some(bar) = builder.finish() {
+                completed.push((*name, bar));
+            }
+        }
+
+        completed
+    }
+}
+
+impl Default for MultiTimeframeBars {
+    fn default() -> Self {
+        Self::new()
+    }
+}
