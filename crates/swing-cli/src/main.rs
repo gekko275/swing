@@ -1,36 +1,7 @@
 use anyhow::{Context, Result};
 use rust_decimal::Decimal;
 use std::{env, str::FromStr};
-
-#[derive(Debug)]
-struct Bar {
-    open_time_ns: i64,
-    open: Decimal,
-    high: Decimal,
-    low: Decimal,
-    close: Decimal,
-    quotes: u64,
-}
-
-impl Bar {
-    fn new(open_time_ns: i64, price: Decimal) -> Self {
-        Self {
-            open_time_ns,
-            open: price,
-            high: price,
-            low: price,
-            close: price,
-            quotes: 1,
-        }
-    }
-
-    fn update(&mut self, price: Decimal) {
-        self.high = self.high.max(price);
-        self.low = self.low.min(price);
-        self.close = price;
-        self.quotes += 1;
-    }
-}
+use swing_bars::BarBuilder;
 
 fn main() -> Result<()> {
     let path = env::args()
@@ -40,12 +11,14 @@ fn main() -> Result<()> {
     let mut reader = csv::Reader::from_path(&path)
         .with_context(|| format!("cannot open {path}"))?;
 
+    let mut builder = BarBuilder::new(1_000_000_000);
+    let mut bars = Vec::new();
+
     let mut rows = 0_u64;
     let mut invalid = 0_u64;
     let mut crossed = 0_u64;
     let mut out_of_order = 0_u64;
     let mut previous_ts: Option<i64> = None;
-    let mut bars: Vec<Bar> = Vec::new();
 
     for record in reader.records() {
         let record = record?;
@@ -88,14 +61,14 @@ fn main() -> Result<()> {
         previous_ts = Some(timestamp);
 
         let midpoint = (bid + ask) / Decimal::TWO;
-        let bucket = timestamp - timestamp.rem_euclid(1_000_000_000);
 
-        match bars.last_mut() {
-            Some(bar) if bar.open_time_ns == bucket => {
-                bar.update(midpoint);
-            }
-            _ => bars.push(Bar::new(bucket, midpoint)),
+        if let Some(completed) = builder.update(timestamp, midpoint) {
+            bars.push(completed);
         }
+    }
+
+    if let Some(final_bar) = builder.finish() {
+        bars.push(final_bar);
     }
 
     let usable =
@@ -116,9 +89,11 @@ fn main() -> Result<()> {
 
     if usable {
         println!();
-        println!("OPEN_NS             OPEN       HIGH       LOW        CLOSE      QUOTES");
+        println!(
+            "OPEN_NS             OPEN       HIGH       LOW        CLOSE      QUOTES"
+        );
 
-        for bar in &bars {
+        for bar in bars {
             println!(
                 "{:<20} {:<10} {:<10} {:<10} {:<10} {}",
                 bar.open_time_ns,
